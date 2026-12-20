@@ -1,0 +1,76 @@
+<div class="container py-4 py-lg-5">
+  <section class="hero-card p-4 p-lg-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-light text-primary mb-3">Architecture microservices</span>
+        <h1 class="display-6 fw-bold mb-3">Bienvenue sur E-Bank</h1>
+        <p class="lead mb-0 opacity-75">
+          Interface Angular connectée à la Gateway et aux microservices Spring Boot pour gérer
+          les comptes bancaires, consulter les clients et dialoguer avec l'assistant intelligent.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <i class="bi bi-bank2" style="font-size: 5.5rem; opacity: 0.35"></i>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card feature-card page-card h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="bg-primary-subtle text-primary rounded-circle p-3">
+              <i class="bi bi-wallet2 fs-4"></i>
+            </div>
+            <h2 class="h5 mb-0">Comptes bancaires</h2>
+          </div>
+          <p class="text-muted mb-3">
+            Consultez la liste des comptes et créez de nouveaux comptes bancaires.
+          </p>
+          <a class="btn btn-outline-primary" routerLink="/accounts">
+            Voir les comptes <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card feature-card page-card h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="bg-success-subtle text-success rounded-circle p-3">
+              <i class="bi bi-people fs-4"></i>
+            </div>
+            <h2 class="h5 mb-0">Clients</h2>
+          </div>
+          <p class="text-muted mb-3">
+            Affichez les informations des clients enregistrés dans customer-service.
+          </p>
+          <a class="btn btn-outline-success" routerLink="/customers">
+            Voir les clients <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card feature-card page-card h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="bg-info-subtle text-info rounded-circle p-3">
+              <i class="bi bi-chat-dots fs-4"></i>
+            </div>
+            <h2 class="h5 mb-0">Assistant IA</h2>
+          </div>
+          <p class="text-muted mb-3">
+            Posez des questions en langage naturel sur les comptes et les clients.
+          </p>
+          <a class="btn btn-outline-info" routerLink="/bot">
+            Ouvrir le chatbot <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

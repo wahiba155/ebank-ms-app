@@ -1,0 +1,106 @@
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-10">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 class="h3 mb-1"><i class="bi bi-chat-dots text-primary me-2"></i>Assistant bancaire</h1>
+          <p class="text-muted mb-0">
+            Posez vos questions sur les comptes et les clients. Les réponses proviennent du chatbot
+            connecté aux microservices via MCP.
+          </p>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger text-danger d-flex align-items-center gap-2" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="page-card overflow-hidden">
+        <div class="chat-messages" #messagesContainer>
+          @if (messages().length === 0) {
+            <div class="text-center py-5 px-3">
+              <div class="display-6 text-primary mb-3">
+                <i class="bi bi-robot"></i>
+              </div>
+              <h2 class="h5">Comment puis-je vous aider ?</h2>
+              <p class="text-muted mb-4">
+                Voici quelques exemples de questions que vous pouvez poser :
+              </p>
+              <div class="d-flex flex-wrap justify-content-center gap-2">
+                @for (suggestion of suggestions; track suggestion) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary suggestion-chip"
+                    [disabled]="waiting()"
+                    (click)="sendSuggestion(suggestion)"
+                  >
+                    {{ suggestion }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          @for (message of messages(); track message.id) {
+            @if (message.role === 'user') {
+              <div class="d-flex justify-content-end mb-3">
+                <div class="chat-bubble user-bubble">{{ message.content }}</div>
+              </div>
+            } @else {
+              <div class="d-flex justify-content-start mb-3">
+                <div class="chat-bubble assistant-bubble">
+                  <div class="d-flex align-items-center gap-2 fw-semibold small text-muted mb-1">
+                    <i class="bi bi-robot"></i>
+                    <span>Assistant</span>
+                    @if (waiting() && message.id === messages()[messages().length - 1].id) {
+                      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+                    }
+                  </div>
+
+                  @if (message.content) {
+                    <markdown class="markdown-body" [data]="message.content"></markdown>
+                  } @else if (waiting()) {
+                    <span class="text-muted small">Génération de la réponse en cours...</span>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="border-top bg-light p-3">
+          <form class="d-flex gap-2" (ngSubmit)="askAgentStream()">
+            <input
+              type="text"
+              class="form-control"
+              name="query"
+              [(ngModel)]="query"
+              placeholder="Écrivez votre question... (ex. : Liste des comptes bancaires)"
+              autocomplete="off"
+              [disabled]="waiting()"
+              aria-label="Question à poser au chatbot"
+            />
+            <button
+              type="submit"
+              class="btn btn-primary text-nowrap"
+              [disabled]="waiting() || !query.trim()"
+            >
+              @if (waiting()) {
+                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                Envoi...
+              } @else {
+                <i class="bi bi-send me-1"></i>Envoyer
+              }
+            </button>
+          </form>
+          <div class="form-text mt-2">
+            Réponse en streaming progressif via <code>/chat/stream</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

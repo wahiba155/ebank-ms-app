@@ -1,0 +1,147 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+  --ebank-primary: #0d4f8b;
+  --ebank-primary-dark: #08365f;
+  --ebank-bg: #f4f7fb;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ebank-bg);
+  color: #1f2937;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.navbar-ebank {
+  background: linear-gradient(135deg, var(--ebank-primary-dark), #1565a8);
+}
+
+.navbar-ebank .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-ebank .nav-link:hover,
+.navbar-ebank .nav-link.active {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.page-card {
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 1rem;
+  box-shadow: 0 0.25rem 1rem rgba(15, 23, 42, 0.05);
+}
+
+.table thead th {
+  white-space: nowrap;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #4b5563;
+  background-color: #f8fafc;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #0b3d6b 0%, #1871b8 100%);
+  color: #fff;
+  border-radius: 1.25rem;
+}
+
+.feature-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Chatbot */
+.chat-messages {
+  max-height: 58vh;
+  min-height: 300px;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.chat-bubble {
+  max-width: 92%;
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  line-height: 1.5;
+}
+
+.user-bubble {
+  background-color: #0d6efd;
+  color: #fff;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.assistant-bubble {
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-bottom-left-radius: 0.25rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  width: 100%;
+}
+
+.markdown-body {
+  overflow-x: auto;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #d8dee7;
+  padding: 0.45rem 0.65rem;
+  vertical-align: top;
+}
+
+.markdown-body th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+}
+
+.markdown-body pre {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+
+.markdown-body code {
+  font-size: 0.88em;
+}
+
+.markdown-body :not(pre) > code {
+  background-color: #eef2f7;
+  color: #b42318;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+.suggestion-chip {
+  cursor: pointer;
+}

@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.global-loader {
+  position: fixed;
+  top: 4.75rem;
+  right: 1.25rem;
+  z-index: 1080;
+}

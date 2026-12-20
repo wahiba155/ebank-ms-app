@@ -1,0 +1,67 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-ebank shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" routerLink="/">
+      <i class="bi bi-bank2 fs-4"></i>
+      <span>E-Bank</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mainNavbar"
+      aria-controls="mainNavbar"
+      aria-expanded="false"
+      aria-label="Afficher ou masquer la navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <i class="bi bi-house-door me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/accounts" routerLinkActive="active">
+            <i class="bi bi-wallet2 me-1"></i>Accounts
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/customers" routerLinkActive="active">
+            <i class="bi bi-people me-1"></i>Customers
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/bot" routerLinkActive="active">
+            <i class="bi bi-chat-dots me-1"></i>Bot
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+@if (loadingService.isLoading()) {
+  <div class="global-loader" role="status" aria-live="polite">
+    <div class="d-flex align-items-center gap-2 bg-white border rounded-pill shadow-sm px-3 py-2">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      <span class="small fw-semibold text-primary">Chargement...</span>
+    </div>
+  </div>
+}
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="text-center text-muted small py-4 mt-4">
+  E-Bank Microservices &middot; Angular 21 &amp; Spring Boot
+</footer>
