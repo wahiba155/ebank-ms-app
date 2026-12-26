@@ -1,23 +1,25 @@
 package com.example.creditservice.service;
 
+import com.example.creditservice.controllers.CreditDtos.Dashboard;
 import com.example.creditservice.entities.Channel;
 import com.example.creditservice.entities.CreditRequest;
 import com.example.creditservice.entities.CreditStatus;
+import com.example.creditservice.events.CreditEvent;
 import com.example.creditservice.repository.CreditRequestRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.Year;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import com.example.creditservice.controllers.CreditDtos.Dashboard;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +30,7 @@ public class CreditService {
     private static final int MAX_DURATION = 84;
 
     private final CreditRequestRepository repository;
+    private final ApplicationEventPublisher events;
 
     @Transactional
     public CreditRequest submit(String clientId, String username,
@@ -50,7 +53,9 @@ public class CreditService {
                 .status(CreditStatus.EN_ATTENTE)
                 .createdAt(Instant.now())
                 .build();
-        return repository.save(request);
+        CreditRequest saved = repository.save(request);
+        events.publishEvent(CreditEvent.of(CreditEvent.CREATED, saved));
+        return saved;
     }
 
     @Transactional
@@ -66,7 +71,9 @@ public class CreditService {
         request.setDecisionReason(reason.trim());
         request.setDecidedBy(conseiller);
         request.setDecidedAt(Instant.now());
-        return repository.save(request);
+        CreditRequest saved = repository.save(request);
+        events.publishEvent(CreditEvent.of(CreditEvent.DECIDED, saved));
+        return saved;
     }
 
     public List<CreditRequest> findMine(String clientId) {
@@ -81,15 +88,6 @@ public class CreditService {
         return request;
     }
 
-    private CreditRequest find(String reference) {
-        return repository.findByReference(reference).orElseThrow(() ->
-                new CreditException(HttpStatus.NOT_FOUND, "Demande introuvable."));
-    }
-
-    private String newReference() {
-        String suffix = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        return "CR-" + Year.now() + "-" + suffix;
-    }
     // Le filtre porte sur la date de dépôt ; le jour "to" est inclus
     public List<CreditRequest> findByPeriod(LocalDate from, LocalDate to) {
         ZoneId zone = ZoneId.systemDefault();
@@ -115,5 +113,15 @@ public class CreditService {
 
     private long count(List<CreditRequest> requests, CreditStatus status) {
         return requests.stream().filter(r -> r.getStatus() == status).count();
+    }
+
+    private CreditRequest find(String reference) {
+        return repository.findByReference(reference).orElseThrow(() ->
+                new CreditException(HttpStatus.NOT_FOUND, "Demande introuvable."));
+    }
+
+    private String newReference() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        return "CR-" + Year.now() + "-" + suffix;
     }
 }

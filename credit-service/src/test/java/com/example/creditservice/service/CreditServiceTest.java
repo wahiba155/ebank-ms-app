@@ -6,6 +6,7 @@ import com.example.creditservice.entities.CreditStatus;
 import com.example.creditservice.repository.CreditRequestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
@@ -21,7 +22,7 @@ class CreditServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CreditService(repository);
+        service = new CreditService(repository, mock(ApplicationEventPublisher.class));
         when(repository.save(any())).thenAnswer(call -> call.getArgument(0));
     }
 
@@ -41,7 +42,8 @@ class CreditServiceTest {
 
     @Test
     void uneDemandeTraiteeConserveSaDecision() {
-        CreditRequest r = CreditRequest.builder().reference("CR-1").status(CreditStatus.EN_ATTENTE).build();
+        CreditRequest r = CreditRequest.builder().reference("CR-1")
+                .channel(Channel.ANGULAR).status(CreditStatus.EN_ATTENTE).build();
         when(repository.findByReference("CR-1")).thenReturn(Optional.of(r));
         service.decide("CR-1", true, "Dossier solide", "conseiller");
         CreditException e = assertThrows(CreditException.class,
