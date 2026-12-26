@@ -6,6 +6,10 @@ import com.example.creditservice.entities.CreditStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import com.example.creditservice.controllers.CreditDtos.Dashboard;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 public final class CreditDtos {
     private CreditDtos() {}
@@ -24,4 +28,7 @@ public final class CreditDtos {
                     r.getDecisionReason(), r.getCreatedAt(), r.getDecidedAt());
         }
     }
+    // averageDelaySeconds est null si aucune demande n'est traitée sur la période
+    public record Dashboard(long pending, long accepted, long refused, Double averageDelaySeconds) {}
+
 }

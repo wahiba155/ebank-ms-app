@@ -12,7 +12,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-
+import com.example.creditservice.controllers.CreditDtos.Dashboard;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -48,5 +50,18 @@ public class CreditRestController {
         }
         return CreditView.of(creditService.decide(reference, body.accepted(), body.reason(),
                 jwt.getClaimAsString("preferred_username")));
+    }
+    @GetMapping("/credits")
+    public List<CreditView> all(
+            @RequestParam(name = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(name = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return creditService.findByPeriod(from, to).stream().map(CreditView::of).toList();
+    }
+
+    @GetMapping("/credits/dashboard")
+    public Dashboard dashboard(
+            @RequestParam(name = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(name = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return creditService.dashboard(from, to);
     }
 }

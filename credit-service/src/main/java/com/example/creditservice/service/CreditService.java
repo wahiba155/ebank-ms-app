@@ -14,6 +14,10 @@ import java.time.Instant;
 import java.time.Year;
 import java.util.List;
 import java.util.UUID;
+import com.example.creditservice.controllers.CreditDtos.Dashboard;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
@@ -85,5 +89,31 @@ public class CreditService {
     private String newReference() {
         String suffix = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         return "CR-" + Year.now() + "-" + suffix;
+    }
+    // Le filtre porte sur la date de dépôt ; le jour "to" est inclus
+    public List<CreditRequest> findByPeriod(LocalDate from, LocalDate to) {
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate start = from != null ? from : LocalDate.of(2000, 1, 1);
+        LocalDate end = to != null ? to : LocalDate.now();
+        return repository.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtDesc(
+                start.atStartOfDay(zone).toInstant(),
+                end.plusDays(1).atStartOfDay(zone).toInstant());
+    }
+
+    public Dashboard dashboard(LocalDate from, LocalDate to) {
+        List<CreditRequest> requests = findByPeriod(from, to);
+        var average = requests.stream()
+                .filter(r -> r.getDecidedAt() != null)
+                .mapToLong(r -> Duration.between(r.getCreatedAt(), r.getDecidedAt()).toSeconds())
+                .average();
+        return new Dashboard(
+                count(requests, CreditStatus.EN_ATTENTE),
+                count(requests, CreditStatus.ACCEPTEE),
+                count(requests, CreditStatus.REFUSEE),
+                average.isPresent() ? average.getAsDouble() : null);
+    }
+
+    private long count(List<CreditRequest> requests, CreditStatus status) {
+        return requests.stream().filter(r -> r.getStatus() == status).count();
     }
 }
