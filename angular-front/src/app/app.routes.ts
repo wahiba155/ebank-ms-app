@@ -9,6 +9,7 @@ import { Home } from './components/home/home';
 import { roleGuard } from './guards/auth.guard';
 import { MyCredits } from './components/my-credits/my-credits';
 import { CreditDashboard } from './components/credit-dashboard/credit-dashboard';
+import { TelegramLink } from './components/telegram-link/telegram-link';
 const conseiller = { canActivate: [roleGuard], data: { role: 'CONSEILLER' } };
 
 const client = { canActivate: [roleGuard], data: { role: 'CLIENT' } };
@@ -23,4 +24,5 @@ export const routes: Routes = [
   { path: 'credit', component: CreditForm, title: 'Demande de crédit - E-Bank', ...client },
   { path: '**', redirectTo: '' },
   { path: 'my-credits', component: MyCredits, title: 'Mes demandes - E-Bank', ...client },
+  { path: 'telegram', component: TelegramLink, title: 'Telegram - E-Bank', ...client },
 ];

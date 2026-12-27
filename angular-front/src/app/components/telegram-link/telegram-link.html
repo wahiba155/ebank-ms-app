@@ -1,0 +1,29 @@
+<div class="container py-4" style="max-width: 640px">
+  <h1 class="h3 mb-4"><i class="bi bi-telegram text-primary me-2"></i>Associer Telegram</h1>
+
+  @if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  <div class="page-card p-4">
+    <p>
+      Statut :
+      <span class="badge" [class.text-bg-success]="linked()" [class.text-bg-secondary]="!linked()">
+        {{ linked() ? 'Compte associé' : 'Aucun compte associé' }}
+      </span>
+    </p>
+
+    @if (code(); as c) {
+    <p class="mb-1">Envoyez ce message à <strong>&#64;EbankTLAIBot</strong> sur Telegram :</p>
+    <p class="h4 font-monospace">/lier {{ c.code }}</p>
+    <p class="text-muted">
+      Valable une seule fois, jusqu'à {{ c.expiresAt | date: 'HH:mm' }}.
+    </p>
+    }
+
+    <button type="button" class="btn btn-primary me-2" (click)="generate()">Générer un code</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="refresh()">
+      Vérifier le statut
+    </button>
+  </div>
+</div>
