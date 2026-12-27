@@ -7,7 +7,7 @@ import { CreditForm } from './components/credit-form/credit-form';
 import { Customers } from './components/customers/customers';
 import { Home } from './components/home/home';
 import { roleGuard } from './guards/auth.guard';
-
+import { MyCredits } from './components/my-credits/my-credits';
 const conseiller = { canActivate: [roleGuard], data: { role: 'CONSEILLER' } };
 const client = { canActivate: [roleGuard], data: { role: 'CLIENT' } };
 
@@ -19,4 +19,5 @@ export const routes: Routes = [
   { path: 'bot', component: Bot, title: 'Assistant bancaire - E-Bank', ...conseiller },
   { path: 'credit', component: CreditForm, title: 'Demande de crédit - E-Bank', ...client },
   { path: '**', redirectTo: '' },
+  { path: 'my-credits', component: MyCredits, title: 'Mes demandes - E-Bank', ...client },
 ];

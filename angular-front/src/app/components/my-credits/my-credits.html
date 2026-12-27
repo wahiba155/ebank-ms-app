@@ -1,0 +1,71 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-folder2-open text-primary me-2"></i>Mes demandes</h1>
+    <button type="button" class="btn btn-outline-secondary" (click)="reload()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+    </button>
+  </div>
+
+  @if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  @for (n of notifications(); track n.id) {
+  <div
+    class="alert d-flex justify-content-between align-items-center"
+    [class.alert-info]="!n.seen"
+    [class.alert-light]="n.seen"
+  >
+      <span>
+        <i class="bi bi-bell me-2"></i>{{ n.message }}
+        <small class="text-muted ms-2">{{ n.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+      </span>
+    @if (!n.seen) {
+    <button type="button" class="btn btn-sm btn-outline-primary" (click)="markSeen(n.id)">
+      Marquer comme lu
+    </button>
+    }
+  </div>
+  }
+
+  <div class="page-card p-0 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+      <tr>
+        <th>Référence</th>
+        <th>Dépôt</th>
+        <th>Montant</th>
+        <th>Durée</th>
+        <th>Canal</th>
+        <th>Statut</th>
+        <th>Motif</th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (c of credits(); track c.reference) {
+      <tr>
+        <td class="font-monospace">{{ c.reference }}</td>
+        <td>{{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ c.amount | number }} DH</td>
+        <td>{{ c.durationMonths }} mois</td>
+        <td>{{ c.channel }}</td>
+        <td>
+              <span
+                class="badge"
+                [class.text-bg-warning]="c.status === 'EN_ATTENTE'"
+                [class.text-bg-success]="c.status === 'ACCEPTEE'"
+                [class.text-bg-danger]="c.status === 'REFUSEE'"
+              >{{ labels[c.status] }}</span
+              >
+        </td>
+        <td>{{ c.decisionReason ?? '-' }}</td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="7" class="text-center text-muted py-4">Aucune demande.</td>
+      </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>
