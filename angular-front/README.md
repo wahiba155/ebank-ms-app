@@ -61,11 +61,19 @@ dans Eureka et utilisés par le routage dynamique de la Gateway.
 
 | Route | Composant | Description |
 | --- | --- | --- |
-| `/` | `Home` | Page d'accueil et raccourcis |
+| `/` | `Home` | Page d'accueil selon le rôle |
 | `/accounts` | `Accounts` | Tableau des comptes bancaires |
 | `/add-account` | `AddAccount` | Formulaire Signal Forms de création de compte |
 | `/customers` | `Customers` | Tableau des clients |
 | `/bot` | `Bot` | Chatbot avec rendu Markdown et streaming |
+| `/credit-dashboard` | `CreditDashboard` | Tableau de bord des crédits |
+| `/credit` | `CreditForm` | Formulaire de demande de crédit |
+| `/my-credits` | `MyCredits` | Demandes et notifications du client |
+| `/telegram` | `TelegramLink` | Association du compte Telegram |
+
+L'accès est protégé par `roleGuard` : les pages `/credit`, `/my-credits` et `/telegram` demandent le
+rôle `CLIENT`, les autres pages (sauf l'accueil) le rôle `CONSEILLER`. La connexion est configurée
+dans `config/keycloak.config.ts`.
 
 Toute route inconnue redirige vers `/`.
 
@@ -156,11 +164,5 @@ bundle initial.
 
 ## Captures
 
-Les captures réelles de l'application sont disponibles dans [`docs/screenshots`](docs/screenshots) :
-
-- `home.png`
-- `accounts.png`
-- `customers.png`
-- `add-account.png`
-- `bot.png`
-- `bot-streaming.png`
+Les captures de l'application sont dans le [README principal](../README.md#partie-03--frontend-angular)
+et dans le dossier [`docs/screenshots`](../docs/screenshots).

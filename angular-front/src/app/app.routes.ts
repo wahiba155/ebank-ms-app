@@ -10,8 +10,8 @@ import { roleGuard } from './guards/auth.guard';
 import { MyCredits } from './components/my-credits/my-credits';
 import { CreditDashboard } from './components/credit-dashboard/credit-dashboard';
 import { TelegramLink } from './components/telegram-link/telegram-link';
-const conseiller = { canActivate: [roleGuard], data: { role: 'CONSEILLER' } };
 
+const conseiller = { canActivate: [roleGuard], data: { role: 'CONSEILLER' } };
 const client = { canActivate: [roleGuard], data: { role: 'CLIENT' } };
 
 export const routes: Routes = [
@@ -22,7 +22,7 @@ export const routes: Routes = [
   { path: 'bot', component: Bot, title: 'Assistant bancaire - E-Bank', ...conseiller },
   { path: 'credit-dashboard', component: CreditDashboard, title: 'Tableau de bord - E-Bank', ...conseiller },
   { path: 'credit', component: CreditForm, title: 'Demande de crédit - E-Bank', ...client },
-  { path: '**', redirectTo: '' },
   { path: 'my-credits', component: MyCredits, title: 'Mes demandes - E-Bank', ...client },
   { path: 'telegram', component: TelegramLink, title: 'Telegram - E-Bank', ...client },
+  { path: '**', redirectTo: '' },
 ];
