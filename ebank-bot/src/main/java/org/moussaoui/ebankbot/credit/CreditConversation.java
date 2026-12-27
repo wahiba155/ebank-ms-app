@@ -19,6 +19,7 @@ public class CreditConversation {
             Bienvenue sur E-Bank.
             /lier CODE : associer votre compte
             /credit : demander un crédit
+            /suivi : consulter vos demandes
             /annuler : abandonner la demande en cours""";
 
     private enum Step { AMOUNT, DURATION, CONFIRM }
@@ -58,6 +59,10 @@ public class CreditConversation {
                     drafts.put(chatId, new Draft());
                     return "Bonjour " + username + ". Quel montant souhaitez-vous, en DH ? (1000 à 500000)";
                 }));
+            }
+            case "/suivi" -> {
+                return Optional.of(safely(() ->
+                        mcp.call("getMyCreditRequests", Map.of("chatId", chat))));
             }
             case "/annuler" -> {
                 return Optional.of(drafts.remove(chatId) != null

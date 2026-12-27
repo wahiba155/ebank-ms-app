@@ -10,6 +10,7 @@ import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -37,5 +38,21 @@ public class CreditMcpTools {
         TelegramLink link = linkService.requireLink(chatId);
         return creditService.submit(link.getClientId(), link.getClientUsername(),
                 new BigDecimal(amount), durationMonths, Channel.TELEGRAM).getReference();
+    }
+
+    @McpTool(description = "List the latest credit requests of the client linked to a Telegram chat")
+    public String getMyCreditRequests(@McpToolParam(description = "Telegram chat id") String chatId) {
+        TelegramLink link = linkService.requireLink(chatId);
+        String list = creditService.findMine(link.getClientId()).stream()
+                .limit(10)
+                .map(r -> r.getReference() + "\n   " + r.getAmount().toBigInteger() + " DH sur "
+                        + r.getDurationMonths() + " mois\n   Statut : " + switch (r.getStatus()) {
+                    case EN_ATTENTE -> "en attente";
+                    case ACCEPTEE -> "acceptée";
+                    case REFUSEE -> "refusée";
+                }
+                        + (r.getDecisionReason() == null ? "" : "\n   Motif : " + r.getDecisionReason()))
+                .collect(Collectors.joining("\n\n"));
+        return list.isEmpty() ? "Vous n'avez aucune demande." : list;
     }
 }
