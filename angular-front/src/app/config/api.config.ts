@@ -7,4 +7,6 @@ export const API_CONFIG = {
   ebankServicePath: '/EBANK-SERVICE',
   customerServicePath: '/CUSTOMER-SERVICE',
   botServicePath: '/EBANKBOT-SERVICE',
+  creditServicePath: '/CREDIT-SERVICE',
+  notificationServicePath: '/NOTIFICATION-SERVICE',
 } as const;

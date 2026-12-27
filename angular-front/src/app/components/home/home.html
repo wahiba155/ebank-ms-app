@@ -14,7 +14,14 @@
       </div>
     </div>
   </section>
-
+  @if (keycloak.hasRealmRole('CLIENT')) {
+  <div class="page-card p-4">
+    <h2 class="h5"><i class="bi bi-cash-coin text-primary me-2"></i>Demander un crédit</h2>
+    <p class="text-muted">Déposez votre demande en ligne et recevez votre référence.</p>
+    <a class="btn btn-outline-primary" routerLink="/credit">Faire une demande</a>
+  </div>
+  }
+  @if (keycloak.hasRealmRole('CONSEILLER')) {
   <div class="row g-4">
     <div class="col-md-4">
       <div class="card feature-card page-card h-100">
@@ -73,4 +80,5 @@
       </div>
     </div>
   </div>
+  }
 </div>

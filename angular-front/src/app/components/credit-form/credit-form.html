@@ -1,0 +1,43 @@
+<div class="container py-4" style="max-width: 640px">
+  <h1 class="h3 mb-4"><i class="bi bi-cash-coin text-primary me-2"></i>Demande de crédit</h1>
+
+  @if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  <div class="page-card p-4">
+    @switch (step()) {
+    @case ('saisie') {
+    <form (ngSubmit)="step.set('confirmation')">
+      <label for="amount" class="form-label fw-semibold">Montant (DH)</label>
+      <input id="amount" name="amount" type="number" class="form-control" [(ngModel)]="amount" />
+      <div class="form-text mb-3">Entre 1 000 et 500 000 DH.</div>
+
+      <label for="duration" class="form-label fw-semibold">Durée (mois)</label>
+      <input id="duration" name="duration" type="number" class="form-control" [(ngModel)]="duration" />
+      <div class="form-text mb-4">Entre 6 et 84 mois.</div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="!valid()">Continuer</button>
+    </form>
+    }
+    @case ('confirmation') {
+    <p>
+      Vous demandez un crédit de <strong>{{ amount() | number }} DH</strong> sur
+      <strong>{{ duration() }} mois</strong>.
+    </p>
+    <button type="button" class="btn btn-success me-2" [disabled]="sending()" (click)="confirm()">
+      Confirmer le dépôt
+    </button>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="sending()" (click)="step.set('saisie')">
+      Modifier
+    </button>
+    }
+    @case ('termine') {
+    <div class="alert alert-success">
+      Demande enregistrée. Référence : <strong>{{ reference() }}</strong>
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="restart()">Nouvelle demande</button>
+    }
+    }
+  </div>
+</div>

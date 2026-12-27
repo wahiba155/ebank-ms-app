@@ -47,7 +47,13 @@
           </a>
         </li>
         }
-
+        @if (keycloak.hasRealmRole('CLIENT')) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/credit" routerLinkActive="active">
+            <i class="bi bi-cash-coin me-1"></i>Crédit
+          </a>
+        </li>
+        }
         <li class="nav-item ms-lg-3">
           @if (keycloak.authenticated) {
           <span class="text-white small me-2">
