@@ -1,7 +1,8 @@
 package org.moussaoui.ebankbot.telegram;
 
-import org.moussaoui.ebankbot.Agents.EbankAiAgent;
 import jakarta.annotation.PostConstruct;
+import org.moussaoui.ebankbot.Agents.EbankAiAgent;
+import org.moussaoui.ebankbot.credit.CreditConversation;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
@@ -24,19 +25,22 @@ import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Optional;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram}")
     private String telegramBotToken;
-    private EbankAiAgent aiAgent;
+    private final EbankAiAgent aiAgent;
+    private final CreditConversation creditConversation;
 
-    public TelegramBot(EbankAiAgent aiAgent) {
+    public TelegramBot(EbankAiAgent aiAgent, CreditConversation creditConversation) {
         this.aiAgent = aiAgent;
+        this.creditConversation = creditConversation;
     }
+
     @PostConstruct
-    public void registerTelegramBot(){
+    public void registerTelegramBot() {
         try {
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
             api.registerBot(this);
@@ -48,24 +52,34 @@ public class TelegramBot extends TelegramLongPollingBot {
     @Override
     public void onUpdateReceived(Update telegraRequest) {
         try {
-            if(!telegraRequest.hasMessage()) return;
+            if (!telegraRequest.hasMessage()) return;
             String messageText = telegraRequest.getMessage().getText();
             Long chatId = telegraRequest.getMessage().getChatId();
+
+            // Conversation privée uniquement : dans un groupe, le chatId est partagé
+            if (messageText != null && telegraRequest.getMessage().isUserMessage()) {
+                Optional<String> reply = creditConversation.handle(chatId, messageText);
+                if (reply.isPresent()) {
+                    sendTextMessage(chatId, reply.get());
+                    return;
+                }
+            }
+
             List<PhotoSize> photos = telegraRequest.getMessage().getPhoto();
             List<Media> mediaList = new ArrayList<>();
-            String caption =null;
-            if (photos!=null){
+            String caption = null;
+            if (photos != null) {
                 caption = telegraRequest.getMessage().getCaption();
-                if (caption==null) caption="What do see in this image";
+                if (caption == null) caption = "What do see in this image";
 
-                for (PhotoSize ps : photos){
+                for (PhotoSize ps : photos) {
                     String fileId = ps.getFileId();
                     GetFile getFile = new GetFile();
                     getFile.setFileId(fileId);
                     File file = execute(getFile);
                     String filePath = file.getFilePath();
                     String textUrl = "https://api.telegram.org/file/bot"
-                            +getBotToken()+"/"+filePath;
+                            + getBotToken() + "/" + filePath;
                     URL fileUrl = new URL(textUrl);
                     mediaList.add(Media.builder()
                             .id(fileId)
@@ -74,13 +88,15 @@ public class TelegramBot extends TelegramLongPollingBot {
                             .build());
                 }
             }
-            String query = messageText!=null?messageText:caption;
+            String query = messageText != null ? messageText : caption;
+            if (query == null) return;
             UserMessage userMessage = UserMessage.builder()
                     .text(query)
                     .media(mediaList)
                     .build();
             sendTypingQuestion(chatId);
-            String answer = aiAgent.chatPublic(new Prompt(userMessage), "telegram-" + chatId);            sendTextMessage(chatId, answer);
+            String answer = aiAgent.chatPublic(new Prompt(userMessage), "telegram-" + chatId);
+            sendTextMessage(chatId, answer);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -100,6 +116,7 @@ public class TelegramBot extends TelegramLongPollingBot {
         SendMessage sendMessage = new SendMessage(String.valueOf(chatId), text);
         execute(sendMessage);
     }
+
     private void sendTypingQuestion(long chatId) throws TelegramApiException {
         SendChatAction sendChatAction = new SendChatAction();
         sendChatAction.setChatId(String.valueOf(chatId));

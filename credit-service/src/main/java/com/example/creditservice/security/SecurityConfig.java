@@ -27,7 +27,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        .requestMatchers("/com/example/creditservice/mcp", "/com/example/creditservice/mcp/**").hasRole("BOT")
+                        .requestMatchers("/mcp", "/mcp/**").hasRole("BOT")
                         .requestMatchers("/telegram/**").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.POST, "/credits").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.GET, "/credits/mine").hasRole("CLIENT")
