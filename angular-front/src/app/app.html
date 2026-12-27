@@ -29,6 +29,8 @@
             <i class="bi bi-house-door me-1"></i>Home
           </a>
         </li>
+
+        @if (keycloak.hasRealmRole('CONSEILLER')) {
         <li class="nav-item">
           <a class="nav-link" routerLink="/accounts" routerLinkActive="active">
             <i class="bi bi-wallet2 me-1"></i>Accounts
@@ -44,18 +46,32 @@
             <i class="bi bi-chat-dots me-1"></i>Bot
           </a>
         </li>
+        }
+
+        <li class="nav-item ms-lg-3">
+          @if (keycloak.authenticated) {
+          <span class="text-white small me-2">
+              <i class="bi bi-person-circle me-1"></i>{{ username }}
+            </span>
+          <button type="button" class="btn btn-sm btn-outline-light" (click)="logout()">
+            Déconnexion
+          </button>
+          } @else {
+          <button type="button" class="btn btn-sm btn-light" (click)="login()">Connexion</button>
+          }
+        </li>
       </ul>
     </div>
   </div>
 </nav>
 
 @if (loadingService.isLoading()) {
-  <div class="global-loader" role="status" aria-live="polite">
-    <div class="d-flex align-items-center gap-2 bg-white border rounded-pill shadow-sm px-3 py-2">
-      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
-      <span class="small fw-semibold text-primary">Chargement...</span>
-    </div>
+<div class="global-loader" role="status" aria-live="polite">
+  <div class="d-flex align-items-center gap-2 bg-white border rounded-pill shadow-sm px-3 py-2">
+    <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+    <span class="small fw-semibold text-primary">Chargement...</span>
   </div>
+</div>
 }
 
 <main>
