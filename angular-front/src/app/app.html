@@ -32,6 +32,11 @@
 
         @if (keycloak.hasRealmRole('CONSEILLER')) {
         <li class="nav-item">
+          <a class="nav-link" routerLink="/credit-dashboard" routerLinkActive="active">
+            <i class="bi bi-speedometer2 me-1"></i>Crédits
+          </a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link" routerLink="/accounts" routerLinkActive="active">
             <i class="bi bi-wallet2 me-1"></i>Accounts
           </a>

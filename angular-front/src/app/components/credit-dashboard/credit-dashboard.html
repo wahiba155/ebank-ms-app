@@ -1,0 +1,124 @@
+<div class="container py-4">
+  <h1 class="h3 mb-4">
+    <i class="bi bi-speedometer2 text-primary me-2"></i>Tableau de bord des crédits
+  </h1>
+
+  <form class="row g-2 align-items-end mb-4" (ngSubmit)="load()">
+    <div class="col-auto">
+      <label for="from" class="form-label">Déposées du</label>
+      <input id="from" name="from" type="date" class="form-control" [(ngModel)]="from" />
+    </div>
+    <div class="col-auto">
+      <label for="to" class="form-label">au</label>
+      <input id="to" name="to" type="date" class="form-control" [(ngModel)]="to" />
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary me-2">Filtrer</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="reset()">Tout afficher</button>
+    </div>
+  </form>
+
+  @if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+  }
+
+  @if (stats(); as s) {
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="page-card p-3">
+        <div class="text-muted">En attente</div>
+        <div class="h3 mb-0">{{ s.pending }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="page-card p-3">
+        <div class="text-muted">Acceptées</div>
+        <div class="h3 mb-0">{{ s.accepted }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="page-card p-3">
+        <div class="text-muted">Refusées</div>
+        <div class="h3 mb-0">{{ s.refused }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="page-card p-3">
+        <div class="text-muted">Délai moyen</div>
+        <div class="h3 mb-0">{{ delay(s.averageDelaySeconds) }}</div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <div class="page-card p-0 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+      <tr>
+        <th>Référence</th>
+        <th>Client</th>
+        <th>Dépôt</th>
+        <th>Montant</th>
+        <th>Durée</th>
+        <th>Canal</th>
+        <th>Statut</th>
+        <th>Décision</th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (c of credits(); track c.reference) {
+      <tr>
+        <td class="font-monospace">{{ c.reference }}</td>
+        <td>{{ c.clientUsername }}</td>
+        <td>{{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ c.amount | number }} DH</td>
+        <td>{{ c.durationMonths }} mois</td>
+        <td>{{ c.channel }}</td>
+        <td>
+              <span
+                class="badge"
+                [class.text-bg-warning]="c.status === 'EN_ATTENTE'"
+                [class.text-bg-success]="c.status === 'ACCEPTEE'"
+                [class.text-bg-danger]="c.status === 'REFUSEE'"
+              >{{ labels[c.status] }}</span
+              >
+        </td>
+        <td>
+          @if (c.status === 'EN_ATTENTE') {
+          <input
+            type="text"
+            class="form-control form-control-sm mb-1"
+            placeholder="Motif obligatoire"
+            [attr.aria-label]="'Motif pour ' + c.reference"
+            [(ngModel)]="reasons[c.reference]"
+          />
+          <button
+            type="button"
+            class="btn btn-sm btn-success me-1"
+            [disabled]="!reasons[c.reference]?.trim()"
+            (click)="decide(c.reference, true)"
+          >
+            Accepter
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-danger"
+            [disabled]="!reasons[c.reference]?.trim()"
+            (click)="decide(c.reference, false)"
+          >
+            Refuser
+          </button>
+          } @else {
+          {{ c.decisionReason }}
+          }
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="8" class="text-center text-muted py-4">Aucune demande sur cette période.</td>
+      </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>
